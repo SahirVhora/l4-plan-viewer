@@ -4,7 +4,7 @@ import { useAppStore } from '../state/store'
 import { applyFilters } from '../state/filteredTasks'
 import { GanttChart } from '../components/gantt/GanttChart'
 
-export function GanttView({ plan }: { plan: ProgrammePlan }) {
+export function GanttView({ plan, today }: { plan: ProgrammePlan; today: Date }) {
   const filters = useAppStore((s) => s.filters)
   const search = useAppStore((s) => s.search)
   const visibleTaskIds = useMemo(() => new Set(applyFilters(plan, filters, search).map((t) => t.id)), [plan, filters, search])
@@ -16,7 +16,7 @@ export function GanttView({ plan }: { plan: ProgrammePlan }) {
         <p className="text-sm text-[var(--text-secondary)]">Full programme schedule with hierarchy, dependencies and critical path.</p>
       </div>
       <div className="flex-1 min-h-0">
-        <GanttChart plan={plan} visibleTaskIds={visibleTaskIds} />
+        <GanttChart plan={plan} visibleTaskIds={visibleTaskIds} today={today} />
       </div>
     </div>
   )

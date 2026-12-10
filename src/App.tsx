@@ -7,6 +7,7 @@ import { TaskDrawer } from './components/TaskDrawer'
 import { PrintLayout } from './components/PrintLayout'
 import { Dashboard } from './views/Dashboard'
 import { useAppStore } from './state/store'
+import { usePlanClock } from './state/usePlanClock'
 
 const GanttView = lazy(() => import('./views/GanttView').then((m) => ({ default: m.GanttView })))
 const TableView = lazy(() => import('./views/TableView').then((m) => ({ default: m.TableView })))
@@ -26,6 +27,7 @@ function App() {
   const plan = useAppStore((s) => s.plan)
   const theme = useAppStore((s) => s.theme)
   const view = useAppStore((s) => s.view)
+  const now = usePlanClock(plan)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -40,9 +42,9 @@ function App() {
             <TopBar plan={plan} />
             <FilterChips plan={plan} />
             <div className="flex-1 min-h-0 overflow-y-auto print:hidden">
-              {view === 'dashboard' && <Dashboard plan={plan} />}
+              {view === 'dashboard' && <Dashboard plan={plan} today={now} />}
               <Suspense fallback={<ViewLoader />}>
-                {view === 'gantt' && <GanttView plan={plan} />}
+                {view === 'gantt' && <GanttView plan={plan} today={now} />}
                 {view === 'table' && <TableView plan={plan} />}
                 {view === 'milestones' && <MilestonesView plan={plan} />}
                 {view === 'raid' && <RaidView plan={plan} />}
@@ -50,7 +52,7 @@ function App() {
               </Suspense>
             </div>
             <TaskDrawer plan={plan} />
-            <PrintLayout plan={plan} />
+            <PrintLayout plan={plan} today={now} />
           </>
         ) : (
           <DropZone />

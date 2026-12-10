@@ -38,8 +38,7 @@ export function totalWidth(programmeStart: Date, programmeEnd: Date, dayWidth: n
   return (days + 14) * dayWidth
 }
 
-export function paddedProgrammeRange(start: Date | null, end: Date | null): { start: Date; end: Date } {
-  const fallback = new Date()
+export function paddedProgrammeRange(start: Date | null, end: Date | null, fallback: Date): { start: Date; end: Date } {
   const s = start ?? fallback
   const e = end ?? addDays(fallback, 90)
   return { start: addDays(s, -14), end: addDays(e, 14) }

@@ -22,10 +22,9 @@ export function MilestoneTimeline({ plan }: { plan: ProgrammePlan }) {
     )
   }
 
-  const dated = milestones.filter((m) => m.planningTarget)
-  const minTime = dated.length ? Math.min(...dated.map((m) => m.planningTarget!.getTime())) : Date.now()
-  const maxTime = dated.length ? Math.max(...dated.map((m) => m.planningTarget!.getTime())) : Date.now()
-  const span = Math.max(maxTime - minTime, 1)
+  const times = milestones.flatMap((m) => m.planningTarget ? [m.planningTarget.getTime()] : [])
+  const minTime = times.length ? Math.min(...times) : 0
+  const span = times.length ? Math.max(Math.max(...times) - minTime, 1) : 1
 
   const pcts = milestones.map((m, idx) =>
     m.planningTarget ? ((m.planningTarget.getTime() - minTime) / span) * 100 : (idx / Math.max(milestones.length - 1, 1)) * 100,

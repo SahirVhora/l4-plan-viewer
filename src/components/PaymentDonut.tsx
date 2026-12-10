@@ -9,17 +9,21 @@ export function PaymentDonut({ plan }: { plan: ProgrammePlan }) {
   const radius = 60
   const stroke = 22
   const circumference = 2 * Math.PI * radius
+  const segments: { length: number; offset: number }[] = []
   let offset = 0
+  for (const milestone of milestones) {
+    const length = milestone.paymentPct * circumference
+    segments.push({ length, offset })
+    offset += length
+  }
 
   return (
     <div className="flex items-center gap-6">
       <svg width={160} height={160} viewBox="0 0 160 160" className="shrink-0 -rotate-90">
         <circle cx={80} cy={80} r={radius} fill="none" stroke="var(--border-hairline)" strokeWidth={stroke} />
         {milestones.map((m, idx) => {
-          const length = m.paymentPct * circumference
+          const { length, offset } = segments[idx]
           const dasharray = `${length} ${circumference - length}`
-          const dashoffset = -offset
-          offset += length
           const isGate = m.paymentPct >= 0.15
           return (
             <circle
@@ -31,7 +35,7 @@ export function PaymentDonut({ plan }: { plan: ProgrammePlan }) {
               stroke={PALETTE[idx % PALETTE.length]}
               strokeWidth={isGate ? stroke + 4 : stroke}
               strokeDasharray={dasharray}
-              strokeDashoffset={dashoffset}
+              strokeDashoffset={-offset}
               strokeLinecap="butt"
             />
           )

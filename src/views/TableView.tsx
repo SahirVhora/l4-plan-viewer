@@ -112,6 +112,9 @@ function loadVisibility(): Set<string> {
 }
 
 export function TableView({ plan }: { plan: ProgrammePlan }) {
+  // TanStack Virtual keeps scroll state behind a stable instance.
+  'use no memo'
+
   const filters = useAppStore((s) => s.filters)
   const search = useAppStore((s) => s.search)
   const selectTask = useAppStore((s) => s.selectTask)
@@ -140,6 +143,7 @@ export function TableView({ plan }: { plan: ProgrammePlan }) {
     return copy
   }, [filtered, sortKey, sortDir])
 
+  // oxlint-disable-next-line react/incompatible-library -- This component opts out of memoization and reads the virtualizer on each render.
   const virtualizer = useVirtualizer({
     count: sorted.length,
     getScrollElement: () => parentRef.current,

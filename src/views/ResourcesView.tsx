@@ -17,9 +17,9 @@ export function ResourcesView({ plan }: { plan: ProgrammePlan }) {
 
   const allStarts = loads.map((l) => l.start).filter((d): d is Date => d !== null)
   const allFinishes = loads.map((l) => l.finish).filter((d): d is Date => d !== null)
-  const rangeStart = allStarts.length ? new Date(Math.min(...allStarts.map((d) => d.getTime()))) : new Date()
-  const rangeEnd = allFinishes.length ? new Date(Math.max(...allFinishes.map((d) => d.getTime()))) : new Date()
-  const totalDays = Math.max(differenceInCalendarDays(rangeEnd, rangeStart), 1)
+  const rangeStart = allStarts.length ? new Date(Math.min(...allStarts.map((d) => d.getTime()))) : null
+  const rangeEnd = allFinishes.length ? new Date(Math.max(...allFinishes.map((d) => d.getTime()))) : null
+  const totalDays = rangeStart && rangeEnd ? Math.max(differenceInCalendarDays(rangeEnd, rangeStart), 1) : 1
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
@@ -40,7 +40,7 @@ export function ResourcesView({ plan }: { plan: ProgrammePlan }) {
               <div className="text-xs text-[var(--text-tertiary)]">{load.tasks.length} tasks</div>
             </div>
             <div className="flex-1 relative h-6 rounded-md bg-[var(--bg-canvas)] overflow-hidden">
-              {load.tasks
+              {rangeStart && rangeEnd && load.tasks
                 .filter((t) => t.start && t.finish)
                 .map((t) => {
                   const left = (differenceInCalendarDays(t.start!, rangeStart) / totalDays) * 100
