@@ -48,4 +48,22 @@ describe('parseWorkbook (synthetic fixture)', () => {
     expect(paymentSum).toBeCloseTo(1, 5)
     expect(plan.dataNotes.some((n) => n.message.includes('sum to'))).toBe(false)
   })
+
+  it('retains formatted task cells and cached formula results during workbook import', async () => {
+    const workbook = buildFixtureWorkbook()
+    const row = workbook.getWorksheet('MS Project Import')!.getRow(7)
+    const start = new Date('2024-01-01T00:00:00Z')
+    row.getCell('D').value = { richText: [{ text: 'Kickoff ', font: { bold: true } }, { text: 'workshop' }] }
+    row.getCell('P').value = start
+    row.getCell('AC').value = { formula: '1/2', result: 0.5 }
+    row.getCell('AD').value = { text: 'Workshop reference', hyperlink: 'https://example.com/workshop' }
+
+    const plan = await parseWorkbook(await workbookToFile(workbook))
+    expect(plan.tasksById.get(4)).toMatchObject({
+      name: 'Kickoff workshop',
+      start,
+      percentComplete: 50,
+      notes: 'Workshop reference',
+    })
+  })
 })

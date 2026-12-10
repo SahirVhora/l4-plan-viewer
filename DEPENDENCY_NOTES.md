@@ -1,23 +1,19 @@
-# Development dependency maintenance
+# Dependency maintenance
 
-Vitest and its UI are kept on the patched 4.1.12 line. Workbox's glob dependency
-is overridden to 14.0.6, whose dependency chain includes patched minimatch 11.
-The override is limited to Workbox and leaves ExcelJS's older glob implementation
-unchanged. The PWA production build still generates its service worker and
-precache manifest successfully.
+The plan viewer loads ExcelJS on demand and reads workbooks with
+`Workbook.xlsx.load()`. The lockfile retains ExcelJS 4.4.0 and its browser build.
 
-Sources:
-- https://github.com/advisories/GHSA-qxg6-89mg-rqv8
-- https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
-- https://github.com/advisories/GHSA-g3hv-75wg-m249
+Scoped npm overrides update the archive dependencies declared by ExcelJS.
+`unzipper` 0.12.5 is above the advisory's fixed minimum of 0.12.4.
+The existing Archiver and ZIP stream versions use `glob` 14.0.9.
+This version includes the fix introduced in 14.0.6.
 
-The remaining low-severity advisory, GHSA-gcqx-w48m-w2h4, affects deepmerge through
-the Workbox/Rollup build chain. The latest upstream release is 4.3.1 and the
-advisory lists no patched version. No audit finding is suppressed. Avoid feeding
-untrusted configuration objects into this build tooling and review the upstream
-fix when one is published.
+Remove these overrides when ExcelJS declares patched dependencies itself.
+Review newer upstream versions with the parser tests, production build, and
+`npm audit --audit-level=moderate`. Verify that an exported workbook still opens
+in the built app.
 
-Source: https://github.com/advisories/GHSA-gcqx-w48m-w2h4
+Sources
 
-Validation: clean installation, lint, all 21 unit tests, production/PWA build and
-npm audit. Remove the Workbox override once its dependency floor includes the fix.
+- [GitHub advisory for unzipper](https://github.com/advisories/GHSA-2756-j7rr-9464)
+- [GitHub advisory for glob](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)
