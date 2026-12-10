@@ -11,7 +11,7 @@ const ZOOM_OPTIONS: GanttZoom[] = ['quarter', 'month', 'week']
 const LEFT_MIN = 280
 const LEFT_MAX = 640
 
-export function GanttChart({ plan, visibleTaskIds }: { plan: ProgrammePlan; visibleTaskIds: Set<number> }) {
+export function GanttChart({ plan, visibleTaskIds, today }: { plan: ProgrammePlan; visibleTaskIds: Set<number>; today: Date }) {
   const ganttZoom = useAppStore((s) => s.ganttZoom)
   const setGanttZoom = useAppStore((s) => s.setGanttZoom)
   const ganttColourBy = useAppStore((s) => s.ganttColourBy)
@@ -32,7 +32,7 @@ export function GanttChart({ plan, visibleTaskIds }: { plan: ProgrammePlan; visi
     [plan, visibleTaskIds, collapsed],
   )
 
-  const { start: rangeStart, end: rangeEnd } = paddedProgrammeRange(plan.programmeStart, plan.programmeFinish)
+  const { start: rangeStart, end: rangeEnd } = paddedProgrammeRange(plan.programmeStart, plan.programmeFinish, today)
   const dayWidth = dayWidthForZoom(ganttZoom)
   const chartWidth = totalWidth(rangeStart, rangeEnd, dayWidth)
   const ticks = useMemo(() => buildRuler(rangeStart, rangeEnd, dayWidth, ganttZoom), [rangeStart, rangeEnd, dayWidth, ganttZoom])
@@ -40,7 +40,7 @@ export function GanttChart({ plan, visibleTaskIds }: { plan: ProgrammePlan; visi
     () => (showDependencyLinks ? buildDependencyLines(rows, rangeStart, dayWidth) : []),
     [rows, rangeStart, dayWidth, showDependencyLinks],
   )
-  const todayX = xForDate(new Date(), rangeStart, dayWidth)
+  const todayX = xForDate(today, rangeStart, dayWidth)
 
   function toggleCollapse(id: number) {
     setCollapsed((prev) => {

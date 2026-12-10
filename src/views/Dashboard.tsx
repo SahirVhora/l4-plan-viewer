@@ -13,10 +13,9 @@ import {
 } from '../model/selectors'
 import { useAppStore } from '../state/store'
 
-export function Dashboard({ plan }: { plan: ProgrammePlan }) {
+export function Dashboard({ plan, today }: { plan: ProgrammePlan; today: Date }) {
   const selectTask = useAppStore((s) => s.selectTask)
   const setView = useAppStore((s) => s.setView)
-  const today = new Date()
   const health = countByHealth(plan)
   const attentionTasks = leafTasks(plan)
     .filter((t) => t.health === 'at-risk' || t.health === 'blocked')

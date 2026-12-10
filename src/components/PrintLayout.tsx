@@ -9,8 +9,7 @@ import { trackColour } from '../theme/rag'
  * which paginates correctly in print, so this renders a flat, page-break-friendly
  * equivalent instead. Hidden on screen; shown only under @media print (see index.css).
  */
-export function PrintLayout({ plan }: { plan: ProgrammePlan }) {
-  const today = new Date()
+export function PrintLayout({ plan, today }: { plan: ProgrammePlan; today: Date }) {
   const health = countByHealth(plan)
   const leaves = leafTasks(plan)
   const rangeStart = plan.programmeStart
